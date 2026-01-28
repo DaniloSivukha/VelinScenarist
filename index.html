@@ -1,0 +1,3550 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VelinScenarist</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #3498db;
+            --primary-dark: #2980b9;
+            --secondary-color: #2c3e50;
+            --accent-color: #e74c3c;
+            --text-color: #2c3e50;
+            --bg-color: #f8f9fa;
+            --sidebar-bg: #2c3e50;
+            --sidebar-text: #ecf0f1;
+            --sidebar-hover: #34495e;
+            --border-color: #dee2e6;
+            --card-bg: #ffffff;
+            --hover-color: #e9ecef;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            --success-color: #2ecc71;
+            --archive-color: #f39c12;
+            --font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            --font-size: 14px;
+        }
+
+        .dark-theme {
+            --primary-color: #5dade2;
+            --primary-dark: #3498db;
+            --secondary-color: #243342;
+            --accent-color: #e74c3c;
+            --text-color: #ecf0f1;
+            --bg-color: #1a1a1a;
+            --sidebar-bg: #121212;
+            --sidebar-text: #ecf0f1;
+            --sidebar-hover: #2c2c2c;
+            --border-color: #444;
+            --card-bg: #222;
+            --hover-color: #333;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            --success-color: #27ae60;
+            --archive-color: #e67e22;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: var(--font-family);
+            font-size: var(--font-size);
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 20px;
+            background-color: var(--primary-color);
+            color: white;
+            box-shadow: var(--shadow);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        .logo i {
+            margin-right: 10px;
+            font-size: 26px;
+        }
+
+        .main-container {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .sidebar {
+            width: 260px;
+            background-color: var(--sidebar-bg);
+            color: var(--sidebar-text);
+            padding: 20px 0;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar-header {
+            padding: 0 20px 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .sidebar-header h3 {
+            font-weight: 500;
+        }
+
+        .sidebar-item {
+            padding: 12px 20px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            display: flex;
+            align-items: center;
+            margin: 2px 10px;
+            border-radius: 6px;
+        }
+
+        .sidebar-item:hover {
+            background-color: var(--sidebar-hover);
+        }
+
+        .sidebar-item.active {
+            background-color: var(--primary-color);
+        }
+
+        .sidebar-item i {
+            margin-right: 12px;
+            width: 20px;
+            text-align: center;
+        }
+
+        .content {
+            flex: 1;
+            padding: 25px;
+            overflow-y: auto;
+            background-color: var(--bg-color);
+        }
+
+        .content-section {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .active-section {
+            display: block;
+        }
+
+        .project-card {
+            background-color: var(--card-bg);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            border-left: 4px solid var(--primary-color);
+            position: relative;
+        }
+
+        .project-card.archived {
+            border-left-color: var(--archive-color);
+            opacity: 0.8;
+        }
+
+        .project-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+        }
+
+        .project-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .project-title .archive-badge {
+            background-color: var(--archive-color);
+            color: white;
+            font-size: 12px;
+            padding: 3px 8px;
+            border-radius: 12px;
+            margin-left: 10px;
+        }
+
+        .project-meta {
+            font-size: 14px;
+            color: var(--text-color);
+            opacity: 0.8;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .project-meta div {
+            display: flex;
+            align-items: center;
+        }
+
+        .project-meta i {
+            margin-right: 5px;
+        }
+
+        .project-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            justify-content: flex-end;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--text-color);
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            background-color: var(--card-bg);
+            color: var(--text-color);
+            font-size: 15px;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+        }
+
+        button {
+            padding: 12px 18px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        button i {
+            margin-right: 8px;
+        }
+
+        button:hover {
+            background-color: var(--primary-dark);
+        }
+
+        .btn-secondary {
+            background-color: var(--secondary-color);
+        }
+
+        .btn-secondary:hover {
+            background-color: #1a252f;
+        }
+
+        .btn-success {
+            background-color: var(--success-color);
+        }
+
+        .btn-success:hover {
+            background-color: #25a25a;
+        }
+
+        .btn-archive {
+            background-color: var(--archive-color);
+        }
+
+        .btn-archive:hover {
+            background-color: #e67e22;
+        }
+
+        .btn-accent {
+            background-color: var(--accent-color);
+        }
+
+        .btn-accent:hover {
+            background-color: #c0392b;
+        }
+
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .toolbar h2 {
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+
+        .toolbar-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .search-box {
+            display: flex;
+            align-items: center;
+            background-color: var(--card-bg);
+            border-radius: 6px;
+            padding: 8px 15px;
+            border: 1px solid var(--border-color);
+            width: 300px;
+        }
+
+        .search-box i {
+            margin-right: 10px;
+            color: var(--text-color);
+            opacity: 0.7;
+        }
+
+        .search-box input {
+            border: none;
+            padding: 0;
+            background: transparent;
+        }
+
+        .search-box input:focus {
+            box-shadow: none;
+        }
+
+        .script-editor {
+            background-color: var(--card-bg);
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: var(--shadow);
+            min-height: 500px;
+            border: 1px solid var(--border-color);
+        }
+
+        .character-grid, .location-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .character-card, .location-card {
+            background-color: var(--card-bg);
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+            transition: transform 0.2s;
+            border-top: 4px solid var(--primary-color);
+            position: relative;
+        }
+
+        .character-card:hover, .location-card:hover {
+            transform: translateY(-3px);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+
+        .card-meta {
+            font-size: 14px;
+            color: var(--text-color);
+            opacity: 0.8;
+            margin-bottom: 15px;
+        }
+
+        .card-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .theme-selector {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 8px 12px;
+            border-radius: 20px;
+        }
+
+        .theme-label {
+            font-size: 14px;
+        }
+
+        .theme-toggle {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+        }
+
+        .theme-toggle input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 24px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: var(--primary-color);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .tab-container {
+            margin-bottom: 20px;
+        }
+
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .tab {
+            padding: 12px 20px;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            font-weight: 500;
+        }
+
+        .tab.active {
+            border-bottom: 3px solid var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        .tab-content {
+            padding: 20px 0;
+        }
+
+        .settings-panel {
+            background-color: var(--card-bg);
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: var(--shadow);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-color);
+            opacity: 0.7;
+        }
+
+        .empty-state i {
+            font-size: 48px;
+            margin-bottom: 15px;
+            color: var(--primary-color);
+        }
+
+        .empty-state p {
+            font-size: 16px;
+            margin-bottom: 20px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background-color: var(--card-bg);
+            border-radius: 10px;
+            padding: 25px;
+            width: 500px;
+            max-width: 90%;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .modal-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 22px;
+            cursor: pointer;
+            color: var(--text-color);
+            position: absolute;
+            top: 0;
+            right: 0;
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .tag {
+            display: inline-block;
+            padding: 5px 10px;
+            background-color: var(--primary-color);
+            color: white;
+            border-radius: 20px;
+            font-size: 12px;
+            margin-right: 5px;
+            margin-bottom: 5px;
+        }
+
+        .filter-bar {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            align-items: center;
+        }
+
+        .filter-option {
+            padding: 8px 15px;
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .filter-option.active {
+            background-color: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        .import-export-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .version-list {
+            margin-bottom: 20px;
+        }
+
+        .version-item {
+            padding: 10px 15px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .version-item.active {
+            border-color: var(--primary-color);
+            background-color: rgba(52, 152, 219, 0.1);
+        }
+
+        .version-item:hover {
+            background-color: var(--hover-color);
+        }
+
+        .version-item.archived {
+            border-left-color: var(--archive-color);
+            opacity: 0.8;
+        }
+
+        .version-actions {
+            display: flex;
+            gap: 5px;
+        }
+
+        .auto-save-indicator {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            color: var(--success-color);
+            margin-top: 10px;
+            display: none;
+        }
+
+        .auto-save-indicator i {
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* Кнопки сохранения и отмены */
+        .editor-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .save-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            color: var(--success-color);
+            margin-right: auto;
+        }
+
+        .save-indicator.saving {
+            color: var(--primary-color);
+        }
+
+        .save-indicator.error {
+            color: var(--accent-color);
+        }
+
+        /* Мобильная адаптация */
+        @media (max-width: 1024px) {
+            .main-container {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                width: 100%;
+                max-height: 60vh;
+                order: 2;
+            }
+            
+            .content {
+                order: 1;
+                padding: 15px;
+            }
+            
+            .toolbar {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+            
+            .toolbar-actions {
+                width: 100%;
+                justify-content: space-between;
+                flex-wrap: wrap;
+            }
+            
+            .search-box {
+                width: 100%;
+                margin-bottom: 10px;
+            }
+            
+            .project-actions, .card-actions, .version-actions {
+                flex-wrap: wrap;
+            }
+            
+            .project-actions button, .card-actions button, .version-actions button {
+                flex: 1;
+                min-width: 120px;
+                margin-bottom: 5px;
+            }
+            
+            .character-grid, .location-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .project-meta {
+                flex-direction: column;
+                gap: 8px;
+            }
+            
+            .filter-bar {
+                flex-wrap: wrap;
+            }
+            
+            .filter-option {
+                flex: 1;
+                text-align: center;
+                min-width: 120px;
+            }
+            
+            .form-actions {
+                flex-direction: column;
+            }
+            
+            .form-actions button {
+                width: 100%;
+            }
+            
+            .script-editor {
+                min-height: 300px;
+                padding: 15px;
+            }
+            
+            .modal-content {
+                width: 95%;
+                padding: 20px;
+            }
+            
+            .theme-selector {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .editor-actions {
+                flex-direction: column;
+            }
+        }
+
+        @media (max-width: 768px) {
+            header {
+                padding: 10px 15px;
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .logo {
+                font-size: 18px;
+            }
+            
+            .logo i {
+                font-size: 22px;
+            }
+            
+            .content {
+                padding: 10px;
+            }
+            
+            .toolbar h2 {
+                font-size: 18px;
+            }
+            
+            .toolbar-actions {
+                flex-direction: column;
+                width: 100%;
+            }
+            
+            .toolbar-actions button, .toolbar-actions select {
+                width: 100%;
+                margin-bottom: 8px;
+            }
+            
+            .project-card, .character-card, .location-card {
+                padding: 15px;
+            }
+            
+            .settings-panel {
+                padding: 15px;
+            }
+            
+            .tabs {
+                flex-wrap: wrap;
+            }
+            
+            .tab {
+                flex: 1;
+                min-width: 120px;
+                text-align: center;
+            }
+            
+            .version-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+            
+            .version-actions {
+                width: 100%;
+                justify-content: space-between;
+            }
+            
+            .version-actions button {
+                flex: 1;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .sidebar-item {
+                padding: 10px 15px;
+            }
+            
+            .sidebar-header {
+                padding: 0 15px 10px;
+            }
+            
+            .project-title {
+                font-size: 16px;
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 5px;
+            }
+            
+            .card-title {
+                font-size: 16px;
+            }
+            
+            .modal-content {
+                padding: 15px;
+            }
+            
+            .modal-title {
+                font-size: 18px;
+            }
+            
+            button {
+                padding: 10px 15px;
+                font-size: 13px;
+            }
+            
+            input, select, textarea {
+                padding: 10px;
+                font-size: 14px;
+            }
+        }
+
+        /* Мобильное меню */
+        .mobile-menu-toggle {
+            display: none;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            position: absolute;
+            right: 15px;
+            top: 15px;
+        }
+
+        @media (max-width: 1024px) {
+            .mobile-menu-toggle {
+                display: block;
+            }
+            
+            .sidebar {
+                display: none;
+            }
+            
+            .sidebar.mobile-open {
+                display: flex;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo" >
+            <i class="fas fa-film"></i>
+            <span>VelinScenarist</span>
+        </div>
+        <button class="mobile-menu-toggle" id="mobileMenuToggle">
+            <i class="fas fa-bars"></i>
+        </button>
+        <div class="theme-selector">
+            <span class="theme-label">Светлая</span>
+            <label class="theme-toggle">
+                <input type="checkbox" id="themeToggle">
+                <span class="slider"></span>
+            </label>
+            <span class="theme-label">Тёмная</span>
+        </div>
+    </header>
+
+    <div class="main-container">
+        <div class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h3>Проекты</h3>
+            </div>
+            <div class="sidebar-item active" data-section="projects">
+                <i class="fas fa-folder"></i> Все проекты
+            </div>
+            <div class="sidebar-item" data-section="new-project">
+                <i class="fas fa-plus"></i> Новый проект
+            </div>
+            <div class="sidebar-item" data-section="archive">
+                <i class="fas fa-archive"></i> Архив
+            </div>
+            
+            <div class="sidebar-header" id="project-specific" style="display: none;">
+                <h3>Текущий проект</h3>
+            </div>
+            <div class="sidebar-item" data-section="script" style="display: none;">
+                <i class="fas fa-scroll"></i> Сценарий
+            </div>
+            <div class="sidebar-item" data-section="story" style="display: none;">
+                <i class="fas fa-book"></i> Сюжет
+            </div>
+            <div class="sidebar-item" data-section="characters" style="display: none;">
+                <i class="fas fa-users"></i> Персонажи
+            </div>
+            <div class="sidebar-item" data-section="locations" style="display: none;">
+                <i class="fas fa-landmark"></i> Локации
+            </div>
+            <div class="sidebar-item" data-section="project-settings" style="display: none;">
+                <i class="fas fa-cog"></i> Настройки проекта
+            </div>
+            
+            <div class="sidebar-header">
+                <h3>Общее</h3>
+            </div>
+            <div class="sidebar-item" data-section="settings">
+                <i class="fas fa-cogs"></i> Настройки
+            </div>
+        </div>
+
+        <div class="content">
+            <!-- Страница всех проектов -->
+            <div id="projects" class="content-section active-section">
+                <div class="toolbar">
+                    <h2>Мои проекты</h2>
+                    <div class="toolbar-actions">
+                        <div class="search-box">
+                            <i class="fas fa-search"></i>
+                            <input type="text" id="project-search" placeholder="Поиск проектов...">
+                        </div>
+                        <button data-section="new-project">
+                            <i class="fas fa-plus"></i> Новый проект
+                        </button>
+                        <button id="import-project">
+                            <i class="fas fa-file-import"></i> Импорт
+                        </button>
+                    </div>
+                </div>
+                <div class="filter-bar">
+                    <div class="filter-option active" data-filter="all">Все проекты</div>
+                    <div class="filter-option" data-filter="active">Активные</div>
+                    <div class="filter-option" data-filter="archived">В архиве</div>
+                </div>
+                <div id="projects-list">
+                    <!-- Проекты будут добавляться здесь динамически -->
+                </div>
+            </div>
+
+            <!-- Страница архива -->
+            <div id="archive" class="content-section">
+                <div class="toolbar">
+                    <h2>Архив проектов</h2>
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="archive-search" placeholder="Поиск в архиве...">
+                    </div>
+                </div>
+                <div id="archive-list">
+                    <!-- Архивные проекты будут добавляться здесь динамически -->
+                </div>
+            </div>
+
+            <!-- Страница создания нового проекта -->
+            <div id="new-project" class="content-section">
+                <div class="toolbar">
+                    <h2>Создать новый проект</h2>
+                </div>
+                <div class="settings-panel">
+                    <div class="form-group">
+                        <label for="project-name">Название проекта</label>
+                        <input type="text" id="project-name" placeholder="Введите название проекта">
+                    </div>
+                    <div class="form-group">
+                        <label for="project-date">Дата начала производства</label>
+                        <input type="date" id="project-date">
+                    </div>
+                    <div class="form-group">
+                        <label for="project-authors">Авторы (через запятую)</label>
+                        <input type="text" id="project-authors" placeholder="Иван Иванов, Петр Петров">
+                    </div>
+                    <div class="form-group">
+                        <label for="project-genres">Жанры (через запятую)</label>
+                        <input type="text" id="project-genres" placeholder="Драма, Комедия">
+                    </div>
+                    <div class="form-group">
+                        <label for="project-type">Тип проекта</label>
+                        <select id="project-type">
+                            <option value="movie">Фильм</option>
+                            <option value="series">Сериал</option>
+                            <option value="short">Короткий метр</option>
+                            <option value="animation">Мультфильм</option>
+                        </select>
+                    </div>
+                    <div class="form-actions">
+                        <button class="btn-secondary" data-section="projects">
+                            <i class="fas fa-arrow-left"></i> Назад
+                        </button>
+                        <button id="create-project" class="btn-success">
+                            <i class="fas fa-check"></i> Создать проект
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Страница редактирования сценария -->
+            <div id="script" class="content-section">
+                <div class="toolbar">
+                    <h2>Сценарий: <span id="current-project-name"></span></h2>
+                    <div class="toolbar-actions">
+                        <div class="search-box">
+                            <i class="fas fa-search"></i>
+                            <input type="text" id="script-search" placeholder="Поиск в сценарии...">
+                        </div>
+                        <button id="new-version">
+                            <i class="fas fa-plus"></i> Новая версия
+                        </button>
+                        <select id="script-versions">
+                            <!-- Версии будут добавляться динамически -->
+                        </select>
+                        <button id="export-script">
+                            <i class="fas fa-file-export"></i> Экспорт
+                        </button>
+                    </div>
+                </div>
+                <div class="filter-bar">
+                    <div class="filter-option active" data-filter="all">Все версии</div>
+                    <div class="filter-option" data-filter="active">Активные</div>
+                    <div class="filter-option" data-filter="archived">В архиве</div>
+                </div>
+                <div class="version-list" id="script-version-list">
+                    <!-- Список версий будет добавляться здесь динамически -->
+                </div>
+                <div class="script-editor" contenteditable="true" id="script-editor">
+                    <!-- Редактор сценария -->
+                </div>
+                <div class="editor-actions">
+                    <div class="save-indicator" id="script-save-status">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Сохранено</span>
+                    </div>
+                    <button class="btn-secondary" id="cancel-script-changes">
+                        <i class="fas fa-times"></i> Отменить
+                    </button>
+                    <button class="btn-success" id="save-script">
+                        <i class="fas fa-save"></i> Сохранить
+                    </button>
+                </div>
+            </div>
+
+            <!-- Страница редактирования сюжета -->
+            <div id="story" class="content-section">
+                <div class="toolbar">
+                    <h2>Сюжет: <span id="current-project-name-story"></span></h2>
+                    <div class="toolbar-actions">
+                        <div class="search-box">
+                            <i class="fas fa-search"></i>
+                            <input type="text" id="story-search" placeholder="Поиск в сюжете...">
+                        </div>
+                        <button id="new-variant">
+                            <i class="fas fa-plus"></i> Новый вариант
+                        </button>
+                        <select id="story-variants">
+                            <!-- Варианты будут добавляться динамически -->
+                        </select>
+                        <button id="export-story">
+                            <i class="fas fa-file-export"></i> Экспорт
+                        </button>
+                    </div>
+                </div>
+                <div class="filter-bar">
+                    <div class="filter-option active" data-filter="all">Все варианты</div>
+                    <div class="filter-option" data-filter="active">Активные</div>
+                    <div class="filter-option" data-filter="archived">В архиве</div>
+                </div>
+                <div class="version-list" id="story-variant-list">
+                    <!-- Список вариантов будет добавляться здесь динамически -->
+                </div>
+                <div class="script-editor" contenteditable="true" id="story-editor">
+                    <!-- Редактор сюжета -->
+                </div>
+                <div class="editor-actions">
+                    <div class="save-indicator" id="story-save-status">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Сохранено</span>
+                    </div>
+                    <button class="btn-secondary" id="cancel-story-changes">
+                        <i class="fas fa-times"></i> Отменить
+                    </button>
+                    <button class="btn-success" id="save-story">
+                        <i class="fas fa-save"></i> Сохранить
+                    </button>
+                </div>
+            </div>
+
+            <!-- Страница персонажей -->
+            <div id="characters" class="content-section">
+                <div class="toolbar">
+                    <h2>Персонажи: <span id="current-project-name-characters"></span></h2>
+                    <div class="toolbar-actions">
+                        <div class="search-box">
+                            <i class="fas fa-search"></i>
+                            <input type="text" id="character-search" placeholder="Поиск персонажей...">
+                        </div>
+                        <button id="new-character">
+                            <i class="fas fa-plus"></i> Добавить персонажа
+                        </button>
+                    </div>
+                </div>
+                <div class="character-grid" id="characters-list">
+                    <!-- Персонажи будут добавляться здесь динамически -->
+                </div>
+            </div>
+
+            <!-- Страница локаций -->
+            <div id="locations" class="content-section">
+                <div class="toolbar">
+                    <h2>Локации: <span id="current-project-name-locations"></span></h2>
+                    <div class="toolbar-actions">
+                        <div class="search-box">
+                            <i class="fas fa-search"></i>
+                            <input type="text" id="location-search" placeholder="Поиск локаций...">
+                        </div>
+                        <button id="new-location">
+                            <i class="fas fa-plus"></i> Добавить локацию
+                        </button>
+                    </div>
+                </div>
+                <div class="location-grid" id="locations-list">
+                    <!-- Локации будут добавляться здесь динамически -->
+                </div>
+            </div>
+
+            <!-- Настройки проекта -->
+            <div id="project-settings" class="content-section">
+                <div class="toolbar">
+                    <h2>Настройки проекта: <span id="current-project-name-settings"></span></h2>
+                    <div class="toolbar-actions">
+                        <button id="export-project" class="btn-success">
+                            <i class="fas fa-file-export"></i> Экспорт проекта
+                        </button>
+                        <button id="archive-project" class="btn-archive">
+                            <i class="fas fa-archive"></i> В архив
+                        </button>
+                    </div>
+                </div>
+                <div class="settings-panel">
+                    <div class="form-group">
+                        <label for="edit-project-name">Название проекта</label>
+                        <input type="text" id="edit-project-name">
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-project-date">Дата начала производства</label>
+                        <input type="date" id="edit-project-date">
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-project-authors">Авторы</label>
+                        <input type="text" id="edit-project-authors">
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-project-genres">Жанры</label>
+                        <input type="text" id="edit-project-genres">
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-project-type">Тип проекта</label>
+                        <select id="edit-project-type">
+                            <option value="movie">Фильм</option>
+                            <option value="series">Сериал</option>
+                            <option value="short">Короткий метр</option>
+                            <option value="animation">Мультфильм</option>
+                        </select>
+                    </div>
+                    <div class="form-actions">
+                        <button class="btn-secondary" data-section="script">
+                            <i class="fas fa-arrow-left"></i> Назад к проекту
+                        </button>
+                        <button id="save-project-settings" class="btn-success">
+                            <i class="fas fa-save"></i> Сохранить изменения
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Общие настройки -->
+            <div id="settings" class="content-section">
+                <div class="toolbar">
+                    <h2>Настройки программы</h2>
+                </div>
+                <div class="settings-panel">
+                    <div class="tab-container">
+                        <div class="tabs">
+                            <div class="tab active" data-tab="general">Основные</div>
+                            <div class="tab" data-tab="editor">Редактор</div>
+                            <div class="tab" data-tab="export">Экспорт</div>
+                        </div>
+                        <div class="tab-content">
+                            <div id="general-tab" class="tab-panel">
+                                <div class="form-group">
+                                    <label for="auto-save">Автосохранение (мин)</label>
+                                    <input type="number" id="auto-save" value="5" min="1">
+                                </div>
+                                <div class="form-group">
+                                    <label for="default-view">Вид по умолчанию</label>
+                                    <select id="default-view">
+                                        <option value="script">Сценарий</option>
+                                        <option value="story">Сюжет</option>
+                                        <option value="cards">Карточки</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div id="editor-tab" class="tab-panel" style="display: none;">
+                                <div class="form-group">
+                                    <label for="font-size">Размер шрифта</label>
+                                    <input type="number" id="font-size" value="14" min="10" max="24">
+                                </div>
+                                <div class="form-group">
+                                    <label for="font-family">Шрифт</label>
+                                    <select id="font-family">
+                                        <option value="Arial">Arial</option>
+                                        <option value="Times New Roman">Times New Roman</option>
+                                        <option value="Courier New">Courier New</option>
+                                        <option value="Georgia">Georgia</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div id="export-tab" class="tab-panel" style="display: none;">
+                                <div class="form-group">
+                                    <label for="default-format">Формат экспорта по умолчанию</label>
+                                    <select id="default-format">
+                                        <option value="vsf">VSF (VelinScenarist Format)</option>
+                                        <option value="fountain">Fountain</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="include-title-page">Включать титульную страницу</label>
+                                    <input type="checkbox" id="include-title-page" checked>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button id="save-settings" class="btn-success">
+                            <i class="fas fa-save"></i> Сохранить настройки
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно для добавления/редактирования персонажа -->
+    <div class="modal" id="character-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="character-modal-title">Добавить персонажа</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="form-group">
+                <label for="character-name">Имя персонажа</label>
+                <input type="text" id="character-name">
+            </div>
+            <div class="form-group">
+                <label for="character-role">Роль в истории</label>
+                <select id="character-role">
+                    <option value="main">Главный герой</option>
+                    <option value="supporting">Второстепенный персонаж</option>
+                    <option value="minor">Эпизодический персонаж</option>
+                    <option value="antagonist">Антагонист</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="character-description">Описание персонажа</label>
+                <textarea id="character-description" rows="4"></textarea>
+            </div>
+            <div class="form-actions">
+                <button class="btn-secondary close-modal">Отмена</button>
+                <button id="save-character" class="btn-success">Сохранить</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно для добавления/редактирования локации -->
+    <div class="modal" id="location-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="location-modal-title">Добавить локацию</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="form-group">
+                <label for="location-name">Название локации</label>
+                <input type="text" id="location-name">
+            </div>
+            <div class="form-group">
+                <label for="location-type">Тип локации</label>
+                <select id="location-type">
+                    <option value="interior">Интерьер</option>
+                    <option value="exterior">Экстерьер</option>
+                    <option value="both">Здание</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="location-description">Описание локации</label>
+                <textarea id="location-description" rows="4"></textarea>
+            </div>
+            <div class="form-actions">
+                <button class="btn-secondary close-modal">Отмена</button>
+                <button id="save-location" class="btn-success">Сохранить</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно для экспорта -->
+    <div class="modal" id="export-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Экспорт проекта</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="form-group">
+                <label for="export-format">Формат экспорта</label>
+                <select id="export-format">
+                    <option value="vsf">VSF (VelinScenarist Format)</option>
+                    <option value="fountain">Fountain</option>
+                </select>
+            </div>
+            <div class="form-group" id="export-options">
+                <div>
+                    <input type="checkbox" id="export-include-characters" checked>
+                    <label for="export-include-characters">Включать персонажей</label>
+                </div>
+                <div>
+                    <input type="checkbox" id="export-include-locations" checked>
+                    <label for="export-include-locations">Включать локации</label>
+                </div>
+                <div>
+                    <input type="checkbox" id="export-include-settings" checked>
+                    <label for="export-include-settings">Включать настройки проекта</label>
+                </div>
+            </div>
+            <div class="form-actions">
+                <button class="btn-secondary close-modal">Отмена</button>
+                <button id="confirm-export" class="btn-success">Экспортировать</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно для создания новой версии -->
+    <div class="modal" id="version-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="version-modal-title">Новая версия сценария</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="form-group">
+                <label for="version-name">Название версии</label>
+                <input type="text" id="version-name" placeholder="Версия 2.0">
+            </div>
+            <div class="form-group">
+                <label for="version-description">Описание изменений</label>
+                <textarea id="version-description" rows="3" placeholder="Описание основных изменений в этой версии"></textarea>
+            </div>
+            <div class="form-actions">
+                <button class="btn-secondary close-modal">Отмена</button>
+                <button id="confirm-version" class="btn-success">Создать версию</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Скрытый input для импорта файлов -->
+    <input type="file" id="import-file" class="file-input" accept=".vsf,.json">
+
+    <script>
+        // Глобальные переменные
+        let currentEditingCharacter = null;
+        let currentEditingLocation = null;
+        let autoSaveInterval = null;
+        let currentEditorType = null;
+        let currentVersionFilter = 'all';
+        let currentVariantFilter = 'all';
+        let autoSaveTimer = null;
+        
+        // Переменные для отслеживания изменений
+        let scriptOriginalContent = '';
+        let storyOriginalContent = '';
+        let scriptHasChanges = false;
+        let storyHasChanges = false;
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // Инициализация приложения
+            initializeApp();
+            
+            // Настройка обработчиков событий
+            setupEventListeners();
+            
+            // Загрузка данных
+            loadProjects();
+            loadSettings();
+            
+            // Запуск автосохранения
+            startAutoSave();
+        });
+
+        function initializeApp() {
+            // Применяем настройки шрифта
+            applyFontSettings();
+            
+            // Проверяем, есть ли открытый проект
+            const currentProject = JSON.parse(localStorage.getItem('currentProject'));
+            if (currentProject) {
+                openProject(currentProject);
+            }
+            
+            // Устанавливаем вид по умолчанию
+            const settings = JSON.parse(localStorage.getItem('settings')) || {};
+            if (settings.defaultView && currentProject) {
+                const viewSection = document.getElementById(settings.defaultView);
+                if (viewSection) {
+                    document.querySelectorAll('.content-section').forEach(section => {
+                        section.classList.remove('active-section');
+                    });
+                    viewSection.classList.add('active-section');
+                    
+                    document.querySelectorAll('.sidebar-item').forEach(i => i.classList.remove('active'));
+                    document.querySelector(`.sidebar-item[data-section="${settings.defaultView}"]`).classList.add('active');
+                }
+            }
+        }
+
+        function setupEventListeners() {
+            // Мобильное меню
+            document.getElementById('mobileMenuToggle').addEventListener('click', function() {
+                document.getElementById('sidebar').classList.toggle('mobile-open');
+            });
+
+            // Переключение между разделами
+            const sidebarItems = document.querySelectorAll('.sidebar-item');
+            const contentSections = document.querySelectorAll('.content-section');
+            
+            sidebarItems.forEach(item => {
+                item.addEventListener('click', function() {
+                    const targetSection = this.getAttribute('data-section');
+                    
+                    // Скрыть все разделы
+                    contentSections.forEach(section => {
+                        section.classList.remove('active-section');
+                    });
+                    
+                    // Показать целевой раздел
+                    document.getElementById(targetSection).classList.add('active-section');
+                    
+                    // Обновить активный элемент в сайдбаре
+                    sidebarItems.forEach(i => i.classList.remove('active'));
+                    this.classList.add('active');
+
+                    // Если переходим в архив, загружаем архивные проекты
+                    if (targetSection === 'archive') {
+                        loadArchive();
+                    }
+                    
+                    // Если переходим к проекту, загружаем данные
+                    const currentProject = JSON.parse(localStorage.getItem('currentProject'));
+                    if (currentProject && (targetSection === 'script' || targetSection === 'story' || 
+                        targetSection === 'characters' || targetSection === 'locations')) {
+                        loadProjectData(currentProject, targetSection);
+                    }
+
+                    // Закрываем мобильное меню после выбора раздела
+                    if (window.innerWidth <= 1024) {
+                        document.getElementById('sidebar').classList.remove('mobile-open');
+                    }
+                });
+            });
+            
+            // Кнопки назад
+            document.querySelectorAll('button[data-section]').forEach(button => {
+                button.addEventListener('click', function() {
+                    const targetSection = this.getAttribute('data-section');
+                    
+                    // Скрыть все разделы
+                    contentSections.forEach(section => {
+                        section.classList.remove('active-section');
+                    });
+                    
+                    // Показать целевой раздел
+                    document.getElementById(targetSection).classList.add('active-section');
+                    
+                    // Обновить активный элемента в сайдбаре
+                    sidebarItems.forEach(i => i.classList.remove('active'));
+                    document.querySelector(`.sidebar-item[data-section="${targetSection}"]`).classList.add('active');
+                });
+            });
+            
+            // Переключение между вкладками в настройках
+            const tabs = document.querySelectorAll('.tab');
+            const tabPanels = document.querySelectorAll('.tab-panel');
+            
+            tabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    const targetTab = this.getAttribute('data-tab');
+                    
+                    // Убрать активный класс со всех вкладок
+                    tabs.forEach(t => t.classList.remove('active'));
+                    // Добавить активный класс к текущей вкладке
+                    this.classList.add('active');
+                    
+                    // Скрыть все панели
+                    tabPanels.forEach(panel => {
+                        panel.style.display = 'none';
+                    });
+                    
+                    // Показать целевую панель
+                    document.getElementById(`${targetTab}-tab`).style.display = 'block';
+                });
+            });
+            
+            // Переключение тем
+            const themeToggle = document.getElementById('themeToggle');
+            const body = document.body;
+            
+            // Проверяем сохраненную тему в localStorage
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            themeToggle.checked = savedTheme === 'dark';
+            
+            if (savedTheme === 'dark') {
+                body.classList.add('dark-theme');
+            } else {
+                body.classList.remove('dark-theme');
+            }
+            
+            themeToggle.addEventListener('change', function() {
+                if (this.checked) {
+                    body.classList.add('dark-theme');
+                    localStorage.setItem('theme', 'dark');
+                    document.querySelector('.theme-label').textContent = 'Тёмная';
+                } else {
+                    body.classList.remove('dark-theme');
+                    localStorage.setItem('theme', 'light');
+                    document.querySelector('.theme-label').textContent = 'Светлая';
+                }
+            });
+            
+            // Модальные окна
+            const modals = document.querySelectorAll('.modal');
+            const closeModalButtons = document.querySelectorAll('.close-modal');
+            
+            // Открытие модального окна для добавления персонажа
+            document.getElementById('new-character').addEventListener('click', function() {
+                currentEditingCharacter = null;
+                document.getElementById('character-modal-title').textContent = 'Добавить персонажа';
+                document.getElementById('character-name').value = '';
+                document.getElementById('character-role').value = 'main';
+                document.getElementById('character-description').value = '';
+                document.getElementById('character-modal').style.display = 'flex';
+            });
+            
+            // Открытие модального окна для добавления локации
+            document.getElementById('new-location').addEventListener('click', function() {
+                currentEditingLocation = null;
+                document.getElementById('location-modal-title').textContent = 'Добавить локацию';
+                document.getElementById('location-name').value = '';
+                document.getElementById('location-type').value = 'interior';
+                document.getElementById('location-description').value = '';
+                document.getElementById('location-modal').style.display = 'flex';
+            });
+
+            // Открытие модального окна для экспорта
+            document.getElementById('export-project').addEventListener('click', function() {
+                document.getElementById('export-modal').style.display = 'flex';
+            });
+
+            document.getElementById('export-script').addEventListener('click', function() {
+                document.getElementById('export-modal').style.display = 'flex';
+            });
+
+            document.getElementById('export-story').addEventListener('click', function() {
+                document.getElementById('export-modal').style.display = 'flex';
+            });
+
+            // Новая версия сценария
+            document.getElementById('new-version').addEventListener('click', function() {
+                document.getElementById('version-modal-title').textContent = 'Новая версия сценария';
+                document.getElementById('version-name').value = '';
+                document.getElementById('version-description').value = '';
+                document.getElementById('version-modal').style.display = 'flex';
+                currentEditorType = 'script';
+            });
+
+            // Новый вариант сюжета
+            document.getElementById('new-variant').addEventListener('click', function() {
+                document.getElementById('version-modal-title').textContent = 'Новый вариант сюжета';
+                document.getElementById('version-name').value = '';
+                document.getElementById('version-description').value = '';
+                document.getElementById('version-modal').style.display = 'flex';
+                currentEditorType = 'story';
+            });
+            
+            // Закрытие модальных окон
+            closeModalButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    modals.forEach(modal => {
+                        modal.style.display = 'none';
+                    });
+                });
+            });
+            
+            // Закрытие модального окна при клике вне его
+            window.addEventListener('click', function(event) {
+                modals.forEach(modal => {
+                    if (event.target === modal) {
+                        modal.style.display = 'none';
+                    }
+                });
+            });
+            
+            // Создание нового проекта
+            document.getElementById('create-project').addEventListener('click', createNewProject);
+            
+            // Сохранение персонажа
+            document.getElementById('save-character').addEventListener('click', saveCharacter);
+            
+            // Сохранение локации
+            document.getElementById('save-location').addEventListener('click', saveLocation);
+            
+            // Сохранение настроек проекта
+            document.getElementById('save-project-settings').addEventListener('click', saveProjectSettings);
+            
+            // Сохранение общих настроек
+            document.getElementById('save-settings').addEventListener('click', saveSettings);
+            
+            // Архивирование текущего проекта
+            document.getElementById('archive-project').addEventListener('click', archiveCurrentProject);
+            
+            // Импорт проекта
+            document.getElementById('import-project').addEventListener('click', function() {
+                document.getElementById('import-file').click();
+            });
+            
+            document.getElementById('import-file').addEventListener('change', importProject);
+            
+            // Фильтрация проектов
+            document.querySelectorAll('.filter-option').forEach(option => {
+                option.addEventListener('click', function() {
+                    const filterType = this.getAttribute('data-filter');
+                    const parentId = this.closest('.content-section').id;
+                    
+                    if (parentId === 'projects') {
+                        document.querySelectorAll('#projects .filter-option').forEach(opt => {
+                            opt.classList.remove('active');
+                        });
+                        this.classList.add('active');
+                        loadProjects();
+                    } else if (parentId === 'script') {
+                        document.querySelectorAll('#script .filter-option').forEach(opt => {
+                            opt.classList.remove('active');
+                        });
+                        this.classList.add('active');
+                        currentVersionFilter = filterType;
+                        updateScriptVersions(JSON.parse(localStorage.getItem('currentProject')));
+                    } else if (parentId === 'story') {
+                        document.querySelectorAll('#story .filter-option').forEach(opt => {
+                            opt.classList.remove('active');
+                        });
+                        this.classList.add('active');
+                        currentVariantFilter = filterType;
+                        updateStoryVariants(JSON.parse(localStorage.getItem('currentProject')));
+                    }
+                });
+            });
+            
+            // Поиск проектов
+            document.getElementById('project-search').addEventListener('input', filterProjects);
+            document.getElementById('archive-search').addEventListener('input', filterArchive);
+            document.getElementById('character-search').addEventListener('input', filterCharacters);
+            document.getElementById('location-search').addEventListener('input', filterLocations);
+            document.getElementById('script-search').addEventListener('input', filterScript);
+            document.getElementById('story-search').addEventListener('input', filterStory);
+            
+            // Создание новой версии/варианта
+            document.getElementById('confirm-version').addEventListener('click', createNewVersion);
+            
+            // Переключение между версиями сценария
+            document.getElementById('script-versions').addEventListener('change', switchScriptVersion);
+            
+            // Переключение между вариантами сюжета
+            document.getElementById('story-variants').addEventListener('change', switchStoryVariant);
+            
+            // Редакторы сценария и сюжета
+            document.getElementById('script-editor').addEventListener('input', function() {
+                checkScriptChanges();
+                scheduleAutoSave('script');
+            });
+            
+            document.getElementById('story-editor').addEventListener('input', function() {
+                checkStoryChanges();
+                scheduleAutoSave('story');
+            });
+            
+            // Кнопки сохранения и отмены для сценария
+            document.getElementById('save-script').addEventListener('click', function() {
+                saveScriptChanges();
+            });
+            
+            document.getElementById('cancel-script-changes').addEventListener('click', function() {
+                cancelScriptChanges();
+            });
+            
+            // Кнопки сохранения и отмены для сюжета
+            document.getElementById('save-story').addEventListener('click', function() {
+                saveStoryChanges();
+            });
+            
+            document.getElementById('cancel-story-changes').addEventListener('click', function() {
+                cancelStoryChanges();
+            });
+            
+            // Экспорт проекта
+            document.getElementById('confirm-export').addEventListener('click', function() {
+                const modal = document.getElementById('export-modal');
+                const projectId = modal.dataset.projectId;
+                
+                if (projectId) {
+                    // Экспорт конкретного проекта из списка
+                    exportProject(parseInt(projectId));
+                    // Очищаем data-атрибут после использования
+                    delete modal.dataset.projectId;
+                } else {
+                    // Экспорт текущего открытого проекта
+                    exportProject();
+                }
+                
+                modal.style.display = 'none';
+            });
+        }
+
+        // Функции для работы с изменениями в редакторах
+        function checkScriptChanges() {
+            const currentContent = document.getElementById('script-editor').innerHTML;
+            if (currentContent !== scriptOriginalContent && !scriptHasChanges) {
+                scriptHasChanges = true;
+                updateSaveIndicator('script', 'unsaved');
+            }
+        }
+
+        function checkStoryChanges() {
+            const currentContent = document.getElementById('story-editor').innerHTML;
+            if (currentContent !== storyOriginalContent && !storyHasChanges) {
+                storyHasChanges = true;
+                updateSaveIndicator('story', 'unsaved');
+            }
+        }
+
+        function updateSaveIndicator(editorType, status) {
+            const indicator = document.getElementById(`${editorType}-save-status`);
+            const icon = indicator.querySelector('i');
+            const text = indicator.querySelector('span');
+            
+            indicator.className = 'save-indicator';
+            
+            switch(status) {
+                case 'saved':
+                    indicator.classList.add('saved');
+                    icon.className = 'fas fa-check-circle';
+                    text.textContent = 'Сохранено';
+                    break;
+                case 'unsaved':
+                    icon.className = 'fas fa-exclamation-circle';
+                    text.textContent = 'Есть несохраненные изменения';
+                    break;
+                case 'saving':
+                    indicator.classList.add('saving');
+                    icon.className = 'fas fa-sync-alt fa-spin';
+                    text.textContent = 'Сохранение...';
+                    break;
+                case 'error':
+                    indicator.classList.add('error');
+                    icon.className = 'fas fa-exclamation-triangle';
+                    text.textContent = 'Ошибка сохранения';
+                    break;
+            }
+        }
+
+        function saveScriptChanges() {
+            updateSaveIndicator('script', 'saving');
+            
+            // Имитация сохранения (в реальном приложении здесь будет запрос к серверу)
+            setTimeout(() => {
+                const currentProject = JSON.parse(localStorage.getItem('currentProject'));
+                if (!currentProject) return;
+                
+                const currentVersion = currentProject.scriptVersions.find(
+                    v => v.id === currentProject.currentScriptVersion
+                );
+                if (currentVersion) {
+                    currentVersion.content = document.getElementById('script-editor').innerHTML;
+                    currentVersion.updatedAt = new Date().toISOString();
+                    updateProject(currentProject);
+                    
+                    scriptOriginalContent = currentVersion.content;
+                    scriptHasChanges = false;
+                    updateSaveIndicator('script', 'saved');
+                    
+                    // Показываем уведомление об успешном сохранении
+                    showNotification('Сценарий успешно сохранен', 'success');
+                }
+            }, 500);
+        }
+
+        function saveStoryChanges() {
+            updateSaveIndicator('story', 'saving');
+            
+            // Имитация сохранения (в реальном приложении здесь будет запрос к серверу)
+            setTimeout(() => {
+                const currentProject = JSON.parse(localStorage.getItem('currentProject'));
+                if (!currentProject) return;
+                
+                const currentVariant = currentProject.storyVariants.find(
+                    v => v.id === currentProject.currentStoryVariant
+                );
+                if (currentVariant) {
+                    currentVariant.content = document.getElementById('story-editor').innerHTML;
+                    currentVariant.updatedAt = new Date().toISOString();
+                    updateProject(currentProject);
+                    
+                    storyOriginalContent = currentVariant.content;
+                    storyHasChanges = false;
+                    updateSaveIndicator('story', 'saved');
+                    
+                    // Показываем уведомление об успешном сохранении
+                    showNotification('Сюжет успешно сохранен', 'success');
+                }
+            }, 500);
+        }
+
+        function cancelScriptChanges() {
+            if (scriptHasChanges) {
+                if (confirm('Вы уверены, что хотите отменить изменения? Все несохраненные изменения будут потеряны.')) {
+                    const currentProject = JSON.parse(localStorage.getItem('currentProject'));
+                    if (!currentProject) return;
+                    
+                    const currentVersion = currentProject.scriptVersions.find(
+                        v => v.id === currentProject.currentScriptVersion
+                    );
+                    if (currentVersion) {
+                        document.getElementById('script-editor').innerHTML = scriptOriginalContent;
+                        scriptHasChanges = false;
+                        updateSaveIndicator('script', 'saved');
+                    }
+                }
+            } else {
+                showNotification('Нет изменений для отмены', 'info');
+            }
+        }
+
+        function cancelStoryChanges() {
+            if (storyHasChanges) {
+                if (confirm('Вы уверены, что хотите отменить изменения? Все несохраненные изменения будут потеряны.')) {
+                    const currentProject = JSON.parse(localStorage.getItem('currentProject'));
+                    if (!currentProject) return;
+                    
+                    const currentVariant = currentProject.storyVariants.find(
+                        v => v.id === currentProject.currentStoryVariant
+                    );
+                    if (currentVariant) {
+                        document.getElementById('story-editor').innerHTML = storyOriginalContent;
+                        storyHasChanges = false;
+                        updateSaveIndicator('story', 'saved');
+                    }
+                }
+            } else {
+                showNotification('Нет изменений для отмены', 'info');
+            }
+        }
+
+        function showNotification(message, type = 'info') {
+            // Создаем уведомление
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: 15px 20px;
+                background: ${type === 'success' ? 'var(--success-color)' : type === 'error' ? 'var(--accent-color)' : 'var(--primary-color)'};
+                color: white;
+                border-radius: 6px;
+                box-shadow: var(--shadow);
+                z-index: 10000;
+                animation: slideIn 0.3s ease;
+                max-width: 300px;
+            `;
+            
+            notification.innerHTML = `
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <i class="fas ${type === 'success' ? 'fa-check-circle' : type === 'error' ? 'fa-exclamation-circle' : 'fa-info-circle'}"></i>
+                    <span>${message}</span>
+                </div>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            // Удаляем уведомление через 3 секунды
+            setTimeout(() => {
+                notification.style.animation = 'slideOut 0.3s ease';
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.parentNode.removeChild(notification);
+                    }
+                }, 300);
+            }, 3000);
+        }
+
+        // Добавляем стили для анимации уведомлений
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideIn {
+                from { transform: translateX(100%); opacity: 0; }
+                to { transform: translateX(0); opacity: 1; }
+            }
+            @keyframes slideOut {
+                from { transform: translateX(0); opacity: 1; }
+                to { transform: translateX(100%); opacity: 0; }
+            }
+        `;
+        document.head.appendChild(style);
+
+        function createNewProject() {
+            const projectName = document.getElementById('project-name').value;
+            const projectDate = document.getElementById('project-date').value;
+            const projectAuthors = document.getElementById('project-authors').value;
+            const projectGenres = document.getElementById('project-genres').value;
+            const projectType = document.getElementById('project-type').value;
+            
+            if (!projectName) {
+                alert('Пожалуйста, введите название проекта');
+                return;
+            }
+            
+            // Создаем объект проекта
+            const project = {
+                id: Date.now(),
+                name: projectName,
+                date: projectDate,
+                authors: projectAuthors,
+                genres: projectGenres,
+                type: projectType,
+                characters: [],
+                locations: [],
+                scriptVersions: [{
+                    id: 1,
+                    name: 'Версия 1.0',
+                    description: 'Первоначальная версия',
+                    content: '<h3>СЦЕНА 1</h3><p>ИНТ. КОМНАТА - ДЕНЬ</p><p>Персонаж сидит за столом и смотрит в окно. Он задумчив.</p><p>ПЕРСОНАЖ</p><p>Интересно, что готовит мне будущее?</p>',
+                    createdAt: new Date().toISOString(),
+                    archived: false
+                }],
+                storyVariants: [{
+                    id: 1,
+                    name: 'Основной вариант',
+                    description: 'Основная сюжетная линия',
+                    content: '<h3>Основная сюжетная линия</h3><p>Главный герой обнаруживает, что обладает необычными способностями. Он пытается скрыть их от окружающих, но вскоре понимает, что должен использовать их для помощи другим.</p><h3>Поворотный момент</h3><p>Встреча с наставником меняет perspective героя и он решает использовать свои способности для борьбы со злом.</p>',
+                    createdAt: new Date().toISOString(),
+                    archived: false
+                }],
+                currentScriptVersion: 1,
+                currentStoryVariant: 1,
+                archived: false,
+                createdAt: new Date().toISOString()
+            };
+            
+            // Сохраняем проекты в localStorage
+            let projects = JSON.parse(localStorage.getItem('projects')) || [];
+            projects.push(project);
+            localStorage.setItem('projects', JSON.stringify(projects));
+            
+            // Очищаем форму
+            document.getElementById('project-name').value = '';
+            document.getElementById('project-date').value = '';
+            document.getElementById('project-authors').value = '';
+            document.getElementById('project-genres').value = '';
+            
+            // Показываем сообщение об успехе
+            alert('Проект успешно создан!');
+            
+            // Обновляем список проектов
+            loadProjects();
+            
+            // Переходим к списку проектов
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.classList.remove('active-section');
+            });
+            document.getElementById('projects').classList.add('active-section');
+            
+            // Обновляем активный элемент в сайдбаре
+            document.querySelectorAll('.sidebar-item').forEach(i => i.classList.remove('active'));
+            document.querySelector('.sidebar-item[data-section="projects"]').classList.add('active');
+        }
+
+        function saveCharacter() {
+            const characterName = document.getElementById('character-name').value;
+            const characterRole = document.getElementById('character-role').value;
+            const characterDescription = document.getElementById('character-description').value;
+            
+            if (!characterName) {
+                alert('Пожалуйста, введите имя персонажа');
+                return;
+            }
+            
+            const character = {
+                id: currentEditingCharacter ? currentEditingCharacter.id : Date.now(),
+                name: characterName,
+                role: characterRole,
+                description: characterDescription
+            };
+            
+            // Получаем текущий проект
+            const currentProject = JSON.parse(localStorage.getItem('currentProject'));
+            if (!currentProject) return;
+            
+            if (currentEditingCharacter) {
+                // Редактируем существующего персонажа
+                const index = currentProject.characters.findIndex(c => c.id === currentEditingCharacter.id);
+                if (index !== -1) {
+                    currentProject.characters[index] = character;
+                }
+            } else {
+                // Добавляем нового персонажа
+                currentProject.characters.push(character);
+            }
+            
+            // Обновляем проект в localStorage
+            updateProject(currentProject);
+            
+            // Обновляем список персонажей
+            loadCharacters(currentProject);
+            
+            // Закрываем модальное окно
+            document.getElementById('character-modal').style.display = 'none';
+            
+            // Очищаем форму
+            document.getElementById('character-name').value = '';
+            document.getElementById('character-description').value = '';
+            
+            currentEditingCharacter = null;
+        }
+
+        function saveLocation() {
+            const locationName = document.getElementById('location-name').value;
+            const locationType = document.getElementById('location-type').value;
+            const locationDescription = document.getElementById('location-description').value;
+            
+            if (!locationName) {
+                alert('Пожалуйста, введите название локации');
+                return;
+            }
+            
+            const location = {
+                id: currentEditingLocation ? currentEditingLocation.id : Date.now(),
+                name: locationName,
+                type: locationType,
+                description: locationDescription
+            };
+            
+            // Получаем текущий проект
+            const currentProject = JSON.parse(localStorage.getItem('currentProject'));
+            if (!currentProject) return;
+            
+            if (currentEditingLocation) {
+                // Редактируем существующую локацию
+                const index = currentProject.locations.findIndex(l => l.id === currentEditingLocation.id);
+                if (index !== -1) {
+                    currentProject.locations[index] = location;
+                }
+            } else {
+                // Добавляем новую локацию
+                currentProject.locations.push(location);
+            }
+            
+            // Обновляем проект в localStorage
+            updateProject(currentProject);
+            
+            // Обновляем список локаций
+            loadLocations(currentProject);
+            
+            // Закрываем модальное окно
+            document.getElementById('location-modal').style.display = 'none';
+            
+            // Очищаем форму
+            document.getElementById('location-name').value = '';
+            document.getElementById('location-description').value = '';
+            
+            currentEditingLocation = null;
+        }
+
+        function editCharacter(character) {
+            currentEditingCharacter = character;
+            document.getElementById('character-modal-title').textContent = 'Редактировать персонажа';
+            document.getElementById('character-name').value = character.name;
+            document.getElementById('character-role').value = character.role;
+            document.getElementById('character-description').value = character.description || '';
+            document.getElementById('character-modal').style.display = 'flex';
+        }
+
+        function deleteCharacter(characterId) {
+            if (!confirm('Вы уверены, что хотите удалить этого персонажа?')) return;
+            
+            const currentProject = JSON.parse(localStorage.getItem('currentProject'));
+            if (!currentProject) return;
+            
+            currentProject.characters = currentProject.characters.filter(c => c.id !== characterId);
+            updateProject(currentProject);
+            loadCharacters(currentProject);
+        }
+
+        function editLocation(location) {
+            currentEditingLocation = location;
+            document.getElementById('location-modal-title').textContent = 'Редактировать локацию';
+            document.getElementById('location-name').value = location.name;
+            document.getElementById('location-type').value = location.type;
+            document.getElementById('location-description').value = location.description || '';
+            document.getElementById('location-modal').style.display = 'flex';
+        }
+
+        function deleteLocation(locationId) {
+            if (!confirm('Вы уверены, что хотите удалить эту локацию?')) return;
+            
+            const currentProject = JSON.parse(localStorage.getItem('currentProject'));
+            if (!currentProject) return;
+            
+            currentProject.locations = currentProject.locations.filter(l => l.id !== locationId);
+            updateProject(currentProject);
+            loadLocations(currentProject);
+        }
+
+        function createNewVersion() {
+            const versionName = document.getElementById('version-name').value;
+            const versionDescription = document.getElementById('version-description').value;
+            
+            if (!versionName) {
+                alert('Пожалуйста, введите название версии');
+                return;
+            }
+            
+            const currentProject = JSON.parse(localStorage.getItem('currentProject'));
+            if (!currentProject) return;
+            
+            if (currentEditorType === 'script') {
+                // Создаем новую версию сценария
+                const newVersion = {
+                    id: Date.now(),
+                    name: versionName,
+                    description: versionDescription,
+                    content: document.getElementById('script-editor').innerHTML,
+                    createdAt: new Date().toISOString(),
+                    archived: false
+                };
+                
+                currentProject.scriptVersions.push(newVersion);
+                currentProject.currentScriptVersion = newVersion.id;
+                
+                // Обновляем список версий
+                updateScriptVersions(currentProject);
+            } else if (currentEditorType === 'story') {
+                // Создаем новый вариант сюжета
+                const newVariant = {
+                    id: Date.now(),
+                    name: versionName,
+                    description: versionDescription,
+                    content: document.getElementById('story-editor').innerHTML,
+                    createdAt: new Date().toISOString(),
+                    archived: false
+                };
+                
+                currentProject.storyVariants.push(newVariant);
+                currentProject.currentStoryVariant = newVariant.id;
+                
+                // Обновляем список вариантов
+                updateStoryVariants(currentProject);
+            }
+            
+            // Обновляем проект
+            updateProject(currentProject);
+            
+            // Закрываем модальное окно
+            document.getElementById('version-modal').style.display = 'none';
+            
+            alert(currentEditorType === 'script' ? 'Новая версия создана!' : 'Новый вариант создан!');
+        }
+
+        function switchScriptVersion() {
+            const versionId = parseInt(document.getElementById('script-versions').value);
+            const currentProject = JSON.parse(localStorage.getItem('currentProject'));
+            if (!currentProject) return;
+            
+            const version = currentProject.scriptVersions.find(v => v.id === versionId);
+            if (version) {
+                document.getElementById('script-editor').innerHTML = version.content;
+                scriptOriginalContent = version.content;
+                scriptHasChanges = false;
+                updateSaveIndicator('script', 'saved');
+                currentProject.currentScriptVersion = versionId;
+                updateProject(currentProject);
+            }
+        }
+
+        function switchStoryVariant() {
+            const variantId = parseInt(document.getElementById('story-variants').value);
+            const currentProject = JSON.parse(localStorage.getItem('currentProject'));
+            if (!currentProject) return;
+            
+            const variant = currentProject.storyVariants.find(v => v.id === variantId);
+            if (variant) {
+                document.getElementById('story-editor').innerHTML = variant.content;
+                storyOriginalContent = variant.content;
+                storyHasChanges = false;
+                updateSaveIndicator('story', 'saved');
+                currentProject.currentStoryVariant = variantId;
+                updateProject(currentProject);
+            }
+        }
+
+        function archiveVersion(versionId, type) {
+            const currentProject = JSON.parse(localStorage.getItem('currentProject'));
+            if (!currentProject) return;
+            
+            if (type === 'script') {
+                const version = currentProject.scriptVersions.find(v => v.id === versionId);
+                if (version) {
+                    version.archived = true;
+                    updateProject(currentProject);
+                    updateScriptVersions(currentProject);
+                }
+            } else if (type === 'story') {
+                const variant = currentProject.storyVariants.find(v => v.id === versionId);
+                if (variant) {
+                    variant.archived = true;
+                    updateProject(currentProject);
+                    updateStoryVariants(currentProject);
+                }
+            }
+        }
+
+        function unarchiveVersion(versionId, type) {
+            const currentProject = JSON.parse(localStorage.getItem('currentProject'));
+            if (!currentProject) return;
+            
+            if (type === 'script') {
+                const version = currentProject.scriptVersions.find(v => v.id === versionId);
+                if (version) {
+                    version.archived = false;
+                    updateProject(currentProject);
+                    updateScriptVersions(currentProject);
+                }
+            } else if (type === 'story') {
+                const variant = currentProject.storyVariants.find(v => v.id === versionId);
+                if (variant) {
+                    variant.archived = false;
+                    updateProject(currentProject);
+                    updateStoryVariants(currentProject);
+                }
+            }
+        }
+
+        function deleteVersion(versionId, type) {
+            if (!confirm('Вы уверены, что хотите удалить эту версию? Это действие нельзя отменить.')) return;
+            
+            const currentProject = JSON.parse(localStorage.getItem('currentProject'));
+            if (!currentProject) return;
+            
+            if (type === 'script') {
+                // Нельзя удалить последнюю версию
+                if (currentProject.scriptVersions.length <= 1) {
+                    alert('Нельзя удалить последнюю версию сценария');
+                    return;
+                }
+                
+                currentProject.scriptVersions = currentProject.scriptVersions.filter(v => v.id !== versionId);
+                
+                // Если удалена текущая версия, переключаемся на первую доступную
+                if (currentProject.currentScriptVersion === versionId) {
+                    currentProject.currentScriptVersion = currentProject.scriptVersions[0].id;
+                    document.getElementById('script-editor').innerHTML = currentProject.scriptVersions[0].content;
+                }
+                
+                updateProject(currentProject);
+                updateScriptVersions(currentProject);
+            } else if (type === 'story') {
+                // Нельзя удалить последний вариант
+                if (currentProject.storyVariants.length <= 1) {
+                    alert('Нельзя удалить последний вариант сюжета');
+                    return;
+                }
+                
+                currentProject.storyVariants = currentProject.storyVariants.filter(v => v.id !== versionId);
+                
+                // Если удален текущий вариант, переключаемся на первый доступный
+                if (currentProject.currentStoryVariant === versionId) {
+                    currentProject.currentStoryVariant = currentProject.storyVariants[0].id;
+                    document.getElementById('story-editor').innerHTML = currentProject.storyVariants[0].content;
+                }
+                
+                updateProject(currentProject);
+                updateStoryVariants(currentProject);
+            }
+        }
+
+        function scheduleAutoSave(editorType) {
+            const indicator = document.getElementById(`${editorType}-save-indicator`);
+            indicator.style.display = 'flex';
+            
+            // Очищаем предыдущий таймер, если он есть
+            if (autoSaveTimer) {
+                clearTimeout(autoSaveTimer);
+            }
+            
+            // Устанавливаем новый таймер
+            autoSaveTimer = setTimeout(() => {
+                saveEditorContent(editorType);
+                indicator.style.display = 'none';
+            }, 1000); // Сохраняем через 1 секунду после прекращения ввода
+        }
+
+        function saveEditorContent(editorType) {
+            const currentProject = JSON.parse(localStorage.getItem('currentProject'));
+            if (!currentProject) return;
+            
+            if (editorType === 'script') {
+                const currentVersion = currentProject.scriptVersions.find(
+                    v => v.id === currentProject.currentScriptVersion
+                );
+                if (currentVersion) {
+                    currentVersion.content = document.getElementById('script-editor').innerHTML;
+                    currentVersion.updatedAt = new Date().toISOString();
+                    scriptOriginalContent = currentVersion.content;
+                    scriptHasChanges = false;
+                    updateSaveIndicator('script', 'saved');
+                }
+            } else if (editorType === 'story') {
+                const currentVariant = currentProject.storyVariants.find(
+                    v => v.id === currentProject.currentStoryVariant
+                );
+                if (currentVariant) {
+                    currentVariant.content = document.getElementById('story-editor').innerHTML;
+                    currentVariant.updatedAt = new Date().toISOString();
+                    storyOriginalContent = currentVariant.content;
+                    storyHasChanges = false;
+                    updateSaveIndicator('story', 'saved');
+                }
+            }
+            
+            updateProject(currentProject);
+        }
+
+        function startAutoSave() {
+            const settings = JSON.parse(localStorage.getItem('settings')) || {};
+            const interval = (settings.autoSave || 5) * 60 * 1000; // Преобразуем минуты в миллисекунды
+            
+            if (autoSaveInterval) {
+                clearInterval(autoSaveInterval);
+            }
+            
+            autoSaveInterval = setInterval(() => {
+                const currentProject = JSON.parse(localStorage.getItem('currentProject'));
+                if (currentProject) {
+                    // Сохраняем содержимое редакторов, если они открыты
+                    if (document.getElementById('script').classList.contains('active-section')) {
+                        saveEditorContent('script');
+                    }
+                    if (document.getElementById('story').classList.contains('active-section')) {
+                        saveEditorContent('story');
+                    }
+                    console.log('Автосохранение выполнено');
+                }
+            }, interval);
+        }
+
+        function applyFontSettings() {
+            const settings = JSON.parse(localStorage.getItem('settings')) || {};
+            
+            // Применяем настройки шрифта
+            if (settings.fontFamily) {
+                document.documentElement.style.setProperty('--font-family', settings.fontFamily);
+            }
+            
+            if (settings.fontSize) {
+                document.documentElement.style.setProperty('--font-size', `${settings.fontSize}px`);
+            }
+        }
+
+        function loadProjects() {
+            const projectsList = document.getElementById('projects-list');
+            projectsList.innerHTML = '';
+            
+            const projects = JSON.parse(localStorage.getItem('projects')) || [];
+            const filter = document.querySelector('#projects .filter-option.active')?.dataset.filter || 'all';
+            const searchTerm = document.getElementById('project-search').value.toLowerCase();
+            
+            let filteredProjects = projects;
+            
+            // Применяем фильтр
+            if (filter === 'active') {
+                filteredProjects = projects.filter(p => !p.archived);
+            } else if (filter === 'archived') {
+                filteredProjects = projects.filter(p => p.archived);
+            }
+            
+            // Применяем поиск
+            if (searchTerm) {
+                filteredProjects = filteredProjects.filter(p => 
+                    p.name.toLowerCase().includes(searchTerm) ||
+                    (p.authors && p.authors.toLowerCase().includes(searchTerm)) ||
+                    (p.genres && p.genres.toLowerCase().includes(searchTerm))
+                );
+            }
+            
+            if (filteredProjects.length === 0) {
+                projectsList.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-folder-open"></i>
+                        <p>${searchTerm ? 'По запросу ничего не найдено' : 'У вас пока нет проектов. Создайте первый проект!'}</p>
+                        <button data-section="new-project">
+                            <i class="fas fa-plus"></i> Создать проект
+                        </button>
+                    </div>
+                `;
+                
+                // Добавляем обработчик события для кнопки
+                document.querySelector('button[data-section="new-project"]').addEventListener('click', function() {
+                    document.querySelectorAll('.content-section').forEach(section => {
+                        section.classList.remove('active-section');
+                    });
+                    document.getElementById('new-project').classList.add('active-section');
+                    
+                    document.querySelectorAll('.sidebar-item').forEach(i => i.classList.remove('active'));
+                    document.querySelector('.sidebar-item[data-section="new-project"]').classList.add('active');
+                });
+                
+                return;
+            }
+            
+            filteredProjects.forEach(project => {
+                const projectCard = document.createElement('div');
+                projectCard.className = `project-card ${project.archived ? 'archived' : ''}`;
+                projectCard.innerHTML = `
+                    <div class="project-title">
+                        <span>${project.name} ${project.archived ? '<span class="archive-badge">В архиве</span>' : ''}</span>
+                    </div>
+                    <div class="project-meta">
+                        <div><i class="fas fa-film"></i> ${getProjectTypeName(project.type)}</div>
+                        <div><i class="fas fa-calendar"></i> ${project.date || 'Дата не указана'}</div>
+                        <div><i class="fas fa-users"></i> ${project.authors || 'Авторы не указаны'}</div>
+                        <div><i class="fas fa-tags"></i> ${project.genres || 'Жанры не указаны'}</div>
+                    </div>
+                    <div class="project-actions">
+                        ${project.archived ? 
+                            `<button class="btn-success unarchive-btn" data-id="${project.id}">
+                                <i class="fas fa-box-open"></i> Извлечь
+                            </button>` : 
+                            `<button class="btn-archive archive-btn" data-id="${project.id}">
+                                <i class="fas fa-archive"></i> В архив
+                            </button>`
+                        }
+                        <button class="btn-secondary export-btn" data-id="${project.id}">
+                            <i class="fas fa-file-export"></i> Экспорт
+                        </button>
+                        <button class="btn-accent delete-btn" data-id="${project.id}">
+                            <i class="fas fa-trash"></i> Удалить
+                        </button>
+                    </div>
+                `;
+                
+                projectCard.addEventListener('click', function(e) {
+                    if (!e.target.closest('.project-actions')) {
+                        openProject(project);
+                    }
+                });
+                
+                // Добавляем обработчики для кнопок действий
+                const archiveBtn = projectCard.querySelector('.archive-btn');
+                const unarchiveBtn = projectCard.querySelector('.unarchive-btn');
+                const exportBtn = projectCard.querySelector('.export-btn');
+                const deleteBtn = projectCard.querySelector('.delete-btn');
+                
+                if (archiveBtn) {
+                    archiveBtn.addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        archiveProject(project.id);
+                    });
+                }
+                
+                if (unarchiveBtn) {
+                    unarchiveBtn.addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        unarchiveProject(project.id);
+                    });
+                }
+                
+                if (exportBtn) {
+                    exportBtn.addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        // Для экспорта из списка проектов открываем модальное окно
+                        document.getElementById('export-modal').style.display = 'flex';
+                        // Сохраняем ID проекта для экспорта в data-атрибут
+                        document.getElementById('export-modal').dataset.projectId = project.id;
+                    });
+                }
+                
+                if (deleteBtn) {
+                    deleteBtn.addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        if (confirm('Вы уверены, что хотите удалить этот проект?')) {
+                            deleteProject(project.id);
+                        }
+                    });
+                }
+                
+                projectsList.appendChild(projectCard);
+            });
+        }
+
+        function openProject(project) {
+            // Заполняем имя проекта во всех разделах
+            document.querySelectorAll('#current-project-name, #current-project-name-story, #current-project-name-characters, #current-project-name-locations, #current-project-name-settings').forEach(el => {
+                el.textContent = project.name;
+            });
+            
+            // Заполняем настройки проекта
+            document.getElementById('edit-project-name').value = project.name;
+            document.getElementById('edit-project-date').value = project.date;
+            document.getElementById('edit-project-authors').value = project.authors;
+            document.getElementById('edit-project-genres').value = project.genres;
+            document.getElementById('edit-project-type').value = project.type;
+            
+            // Загружаем данные проекта
+            loadProjectData(project, 'script');
+            
+            // Показываем разделы, специфичные для проекта
+            document.querySelectorAll('#project-specific, .sidebar-item[data-section="script"], .sidebar-item[data-section="story"], .sidebar-item[data-section="characters"], .sidebar-item[data-section="locations"], .sidebar-item[data-section="project-settings"]').forEach(el => {
+                el.style.display = 'block';
+            });
+            
+            // Переходим к сценарию
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.classList.remove('active-section');
+            });
+            document.getElementById('script').classList.add('active-section');
+            
+            // Обновляем активный элемент в сайдбаре
+            document.querySelectorAll('.sidebar-item').forEach(i => i.classList.remove('active'));
+            document.querySelector('.sidebar-item[data-section="script"]').classList.add('active');
+            
+            // Сохраняем текущий проект в localStorage
+            localStorage.setItem('currentProject', JSON.stringify(project));
+        }
+
+        function loadProjectData(project, section) {
+            if (section === 'script' || section === 'story') {
+                // Загружаем версии сценария и варианты сюжета
+                updateScriptVersions(project);
+                updateStoryVariants(project);
+                
+                // Загружаем текущую версию сценария
+                if (project.scriptVersions && project.scriptVersions.length > 0) {
+                    const currentVersion = project.scriptVersions.find(v => v.id === project.currentScriptVersion) || project.scriptVersions[0];
+                    document.getElementById('script-editor').innerHTML = currentVersion.content;
+                    scriptOriginalContent = currentVersion.content;
+                    scriptHasChanges = false;
+                    updateSaveIndicator('script', 'saved');
+                }
+                
+                // Загружаем текущий вариант сюжета
+                if (project.storyVariants && project.storyVariants.length > 0) {
+                    const currentVariant = project.storyVariants.find(v => v.id === project.currentStoryVariant) || project.storyVariants[0];
+                    document.getElementById('story-editor').innerHTML = currentVariant.content;
+                    storyOriginalContent = currentVariant.content;
+                    storyHasChanges = false;
+                    updateSaveIndicator('story', 'saved');
+                }
+            }
+            
+            if (section === 'characters') {
+                loadCharacters(project);
+            }
+            
+            if (section === 'locations') {
+                loadLocations(project);
+            }
+        }
+
+        function loadCharacters(project) {
+            const charactersList = document.getElementById('characters-list');
+            charactersList.innerHTML = '';
+            
+            const searchTerm = document.getElementById('character-search').value.toLowerCase();
+            
+            let filteredCharacters = project.characters || [];
+            
+            // Применяем поиск
+            if (searchTerm) {
+                filteredCharacters = filteredCharacters.filter(c => 
+                    c.name.toLowerCase().includes(searchTerm) ||
+                    (c.description && c.description.toLowerCase().includes(searchTerm)) ||
+                    (c.role && c.role.toLowerCase().includes(searchTerm))
+                );
+            }
+            
+            if (filteredCharacters.length === 0) {
+                charactersList.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-users"></i>
+                        <p>${searchTerm ? 'По запросу ничего не найдено' : 'В этом проекте пока нет персонажей'}</p>
+                        <button id="new-character-btn">
+                            <i class="fas fa-plus"></i> Добавить персонажа
+                        </button>
+                    </div>
+                `;
+                
+                document.getElementById('new-character-btn').addEventListener('click', function() {
+                    document.getElementById('character-modal').style.display = 'flex';
+                });
+                
+                return;
+            }
+            
+            filteredCharacters.forEach(character => {
+                const characterCard = document.createElement('div');
+                characterCard.className = 'character-card';
+                characterCard.innerHTML = `
+                    <div class="card-header">
+                        <div class="card-title">${character.name}</div>
+                        <span class="tag">${getCharacterRoleName(character.role)}</span>
+                    </div>
+                    <div class="card-meta">
+                        ${character.description || 'Описание отсутствует'}
+                    </div>
+                    <div class="card-actions">
+                        <button class="btn-secondary edit-character-btn" data-id="${character.id}">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn-accent delete-character-btn" data-id="${character.id}">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                `;
+                
+                // Добавляем обработчики для кнопок действий
+                const editBtn = characterCard.querySelector('.edit-character-btn');
+                const deleteBtn = characterCard.querySelector('.delete-character-btn');
+                
+                if (editBtn) {
+                    editBtn.addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        editCharacter(character);
+                    });
+                }
+                
+                if (deleteBtn) {
+                    deleteBtn.addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        deleteCharacter(character.id);
+                    });
+                }
+                
+                charactersList.appendChild(characterCard);
+            });
+        }
+
+        function loadLocations(project) {
+            const locationsList = document.getElementById('locations-list');
+            locationsList.innerHTML = '';
+            
+            const searchTerm = document.getElementById('location-search').value.toLowerCase();
+            
+            let filteredLocations = project.locations || [];
+            
+            // Применяем поиск
+            if (searchTerm) {
+                filteredLocations = filteredLocations.filter(l => 
+                    l.name.toLowerCase().includes(searchTerm) ||
+                    (l.description && l.description.toLowerCase().includes(searchTerm)) ||
+                    (l.type && l.type.toLowerCase().includes(searchTerm))
+                );
+            }
+            
+            if (filteredLocations.length === 0) {
+                locationsList.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-landmark"></i>
+                        <p>${searchTerm ? 'По запросу ничего не найдено' : 'В этом проекте пока нет локаций'}</p>
+                        <button id="new-location-btn">
+                            <i class="fas fa-plus"></i> Добавить локацию
+                        </button>
+                    </div>
+                `;
+                
+                document.getElementById('new-location-btn').addEventListener('click', function() {
+                    document.getElementById('location-modal').style.display = 'flex';
+                });
+                
+                return;
+            }
+            
+            filteredLocations.forEach(location => {
+                const locationCard = document.createElement('div');
+                locationCard.className = 'location-card';
+                locationCard.innerHTML = `
+                    <div class="card-header">
+                        <div class="card-title">${location.name}</div>
+                        <span class="tag">${getLocationTypeName(location.type)}</span>
+                    </div>
+                    <div class="card-meta">
+                        ${location.description || 'Описание отсутствует'}
+                    </div>
+                    <div class="card-actions">
+                        <button class="btn-secondary edit-location-btn" data-id="${location.id}">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn-accent delete-location-btn" data-id="${location.id}">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                `;
+                
+                // Добавляем обработчики для кнопок действий
+                const editBtn = locationCard.querySelector('.edit-location-btn');
+                const deleteBtn = locationCard.querySelector('.delete-location-btn');
+                
+                if (editBtn) {
+                    editBtn.addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        editLocation(location);
+                    });
+                }
+                
+                if (deleteBtn) {
+                    deleteBtn.addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        deleteLocation(location.id);
+                    });
+                }
+                
+                locationsList.appendChild(locationCard);
+            });
+        }
+
+        function updateScriptVersions(project) {
+            const versionsSelect = document.getElementById('script-versions');
+            const versionsList = document.getElementById('script-version-list');
+            
+            versionsSelect.innerHTML = '';
+            versionsList.innerHTML = '';
+            
+            if (project.scriptVersions && project.scriptVersions.length > 0) {
+                let filteredVersions = project.scriptVersions;
+                
+                // Применяем фильтр
+                if (currentVersionFilter === 'active') {
+                    filteredVersions = project.scriptVersions.filter(v => !v.archived);
+                } else if (currentVersionFilter === 'archived') {
+                    filteredVersions = project.scriptVersions.filter(v => v.archived);
+                }
+                
+                filteredVersions.forEach(version => {
+                    // Добавляем в выпадающий список
+                    const option = document.createElement('option');
+                    option.value = version.id;
+                    option.textContent = version.name;
+                    option.selected = (version.id === project.currentScriptVersion);
+                    versionsSelect.appendChild(option);
+                    
+                    // Добавляем в список версий
+                    const versionItem = document.createElement('div');
+                    versionItem.className = `version-item ${version.id === project.currentScriptVersion ? 'active' : ''} ${version.archived ? 'archived' : ''}`;
+                    versionItem.innerHTML = `
+                        <div>
+                            <strong>${version.name} ${version.archived ? '<span class="archive-badge">В архиве</span>' : ''}</strong>
+                            <div>${version.description || 'Без описания'}</div>
+                            <small>${new Date(version.createdAt).toLocaleDateString()}</small>
+                        </div>
+                        <div class="version-actions">
+                            ${!version.archived ? 
+                                `<button class="btn-archive archive-version-btn" data-id="${version.id}">
+                                    <i class="fas fa-archive"></i>
+                                </button>` :
+                                `<button class="btn-success unarchive-version-btn" data-id="${version.id}">
+                                    <i class="fas fa-box-open"></i>
+                                </button>`
+                            }
+                            <button class="btn-secondary load-version-btn" data-id="${version.id}">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="btn-accent delete-version-btn" data-id="${version.id}">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    `;
+                    
+                    const archiveBtn = versionItem.querySelector('.archive-version-btn');
+                    const unarchiveBtn = versionItem.querySelector('.unarchive-version-btn');
+                    const loadBtn = versionItem.querySelector('.load-version-btn');
+                    const deleteBtn = versionItem.querySelector('.delete-version-btn');
+                    
+                    if (archiveBtn) {
+                        archiveBtn.addEventListener('click', function(e) {
+                            e.stopPropagation();
+                            archiveVersion(version.id, 'script');
+                        });
+                    }
+                    
+                    if (unarchiveBtn) {
+                        unarchiveBtn.addEventListener('click', function(e) {
+                            e.stopPropagation();
+                            unarchiveVersion(version.id, 'script');
+                        });
+                    }
+                    
+                    if (loadBtn) {
+                        loadBtn.addEventListener('click', function(e) {
+                            e.stopPropagation();
+                            versionsSelect.value = version.id;
+                            switchScriptVersion();
+                        });
+                    }
+                    
+                    if (deleteBtn) {
+                        deleteBtn.addEventListener('click', function(e) {
+                            e.stopPropagation();
+                            deleteVersion(version.id, 'script');
+                        });
+                    }
+                    
+                    versionsList.appendChild(versionItem);
+                });
+            }
+        }
+
+        function updateStoryVariants(project) {
+            const variantsSelect = document.getElementById('story-variants');
+            const variantsList = document.getElementById('story-variant-list');
+            
+            variantsSelect.innerHTML = '';
+            variantsList.innerHTML = '';
+            
+            if (project.storyVariants && project.storyVariants.length > 0) {
+                let filteredVariants = project.storyVariants;
+                
+                // Применяем фильтр
+                if (currentVariantFilter === 'active') {
+                    filteredVariants = project.storyVariants.filter(v => !v.archived);
+                } else if (currentVariantFilter === 'archived') {
+                    filteredVariants = project.storyVariants.filter(v => v.archived);
+                }
+                
+                filteredVariants.forEach(variant => {
+                    // Добавляем в выпадающий список
+                    const option = document.createElement('option');
+                    option.value = variant.id;
+                    option.textContent = variant.name;
+                    option.selected = (variant.id === project.currentStoryVariant);
+                    variantsSelect.appendChild(option);
+                    
+                    // Добавляем в список вариантов
+                    const variantItem = document.createElement('div');
+                    variantItem.className = `version-item ${variant.id === project.currentStoryVariant ? 'active' : ''} ${variant.archived ? 'archived' : ''}`;
+                    variantItem.innerHTML = `
+                        <div>
+                            <strong>${variant.name} ${variant.archived ? '<span class="archive-badge">В архиве</span>' : ''}</strong>
+                            <div>${variant.description || 'Без описания'}</div>
+                            <small>${new Date(variant.createdAt).toLocaleDateString()}</small>
+                        </div>
+                        <div class="version-actions">
+                            ${!variant.archived ? 
+                                `<button class="btn-archive archive-variant-btn" data-id="${variant.id}">
+                                    <i class="fas fa-archive"></i>
+                                </button>` :
+                                `<button class="btn-success unarchive-variant-btn" data-id="${variant.id}">
+                                    <i class="fas fa-box-open"></i>
+                                </button>`
+                            }
+                            <button class="btn-secondary load-variant-btn" data-id="${variant.id}">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="btn-accent delete-variant-btn" data-id="${variant.id}">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    `;
+                    
+                    const archiveBtn = variantItem.querySelector('.archive-variant-btn');
+                    const unarchiveBtn = variantItem.querySelector('.unarchive-variant-btn');
+                    const loadBtn = variantItem.querySelector('.load-variant-btn');
+                    const deleteBtn = variantItem.querySelector('.delete-variant-btn');
+                    
+                    if (archiveBtn) {
+                        archiveBtn.addEventListener('click', function(e) {
+                            e.stopPropagation();
+                            archiveVersion(variant.id, 'story');
+                        });
+                    }
+                    
+                    if (unarchiveBtn) {
+                        unarchiveBtn.addEventListener('click', function(e) {
+                            e.stopPropagation();
+                            unarchiveVersion(variant.id, 'story');
+                        });
+                    }
+                    
+                    if (loadBtn) {
+                        loadBtn.addEventListener('click', function(e) {
+                            e.stopPropagation();
+                            variantsSelect.value = variant.id;
+                            switchStoryVariant();
+                        });
+                    }
+                    
+                    if (deleteBtn) {
+                        deleteBtn.addEventListener('click', function(e) {
+                            e.stopPropagation();
+                            deleteVersion(variant.id, 'story');
+                        });
+                    }
+                    
+                    variantsList.appendChild(variantItem);
+                });
+            }
+        }
+
+        function updateProject(project) {
+            let projects = JSON.parse(localStorage.getItem('projects')) || [];
+            const index = projects.findIndex(p => p.id === project.id);
+            
+            if (index !== -1) {
+                projects[index] = project;
+                localStorage.setItem('projects', JSON.stringify(projects));
+                localStorage.setItem('currentProject', JSON.stringify(project));
+            }
+        }
+
+        function archiveProject(projectId) {
+            let projects = JSON.parse(localStorage.getItem('projects')) || [];
+            const projectIndex = projects.findIndex(p => p.id === projectId);
+            
+            if (projectIndex !== -1) {
+                projects[projectIndex].archived = true;
+                localStorage.setItem('projects', JSON.stringify(projects));
+                
+                // Если текущий проект архивируется, закрываем его
+                const currentProject = JSON.parse(localStorage.getItem('currentProject'));
+                if (currentProject && currentProject.id === projectId) {
+                    localStorage.removeItem('currentProject');
+                    document.querySelectorAll('.content-section').forEach(section => {
+                        section.classList.remove('active-section');
+                    });
+                    document.getElementById('projects').classList.add('active-section');
+                    
+                    document.querySelectorAll('.sidebar-item').forEach(i => i.classList.remove('active'));
+                    document.querySelector('.sidebar-item[data-section="projects"]').classList.add('active');
+                    
+                    // Скрываем разделы проекта
+                    document.querySelectorAll('#project-specific, .sidebar-item[data-section="script"], .sidebar-item[data-section="story"], .sidebar-item[data-section="characters"], .sidebar-item[data-section="locations"], .sidebar-item[data-section="project-settings"]').forEach(el => {
+                        el.style.display = 'none';
+                    });
+                }
+                
+                loadProjects();
+            }
+        }
+
+        function unarchiveProject(projectId) {
+            let projects = JSON.parse(localStorage.getItem('projects')) || [];
+            const projectIndex = projects.findIndex(p => p.id === projectId);
+            
+            if (projectIndex !== -1) {
+                projects[projectIndex].archived = false;
+                localStorage.setItem('projects', JSON.stringify(projects));
+                
+                loadProjects();
+                loadArchive();
+            }
+        }
+
+        function deleteProject(projectId) {
+            let projects = JSON.parse(localStorage.getItem('projects')) || [];
+            projects = projects.filter(p => p.id !== projectId);
+            localStorage.setItem('projects', JSON.stringify(projects));
+            
+            // Если удаляется текущий проект, закрываем его
+            const currentProject = JSON.parse(localStorage.getItem('currentProject'));
+            if (currentProject && currentProject.id === projectId) {
+                localStorage.removeItem('currentProject');
+                document.querySelectorAll('.content-section').forEach(section => {
+                    section.classList.remove('active-section');
+                });
+                document.getElementById('projects').classList.add('active-section');
+                
+                document.querySelectorAll('.sidebar-item').forEach(i => i.classList.remove('active'));
+                document.querySelector('.sidebar-item[data-section="projects"]').classList.add('active');
+                
+                // Скрываем разделы проекта
+                document.querySelectorAll('#project-specific, .sidebar-item[data-section="script"], .sidebar-item[data-section="story"], .sidebar-item[data-section="characters"], .sidebar-item[data-section="locations"], .sidebar-item[data-section="project-settings"]').forEach(el => {
+                    el.style.display = 'none';
+                });
+            }
+            
+            loadProjects();
+            loadArchive();
+        }
+
+        function archiveCurrentProject() {
+            const currentProject = JSON.parse(localStorage.getItem('currentProject'));
+            if (!currentProject) return;
+            
+            if (confirm(`Вы уверены, что хотите архивировать проект "${currentProject.name}"?`)) {
+                archiveProject(currentProject.id);
+            }
+        }
+
+        function exportProject(projectId) {
+            const projects = JSON.parse(localStorage.getItem('projects')) || [];
+            let project;
+            
+            // Определяем, какой проект экспортировать
+            if (projectId && projectId !== 'undefined') {
+                // Экспорт конкретного проекта из списка
+                project = projects.find(p => p.id === projectId);
+            } else {
+                // Экспорт текущего открытого проекта
+                project = JSON.parse(localStorage.getItem('currentProject'));
+            }
+            
+            if (!project) {
+                alert('Проект не найден');
+                return;
+            }
+            
+            const exportFormat = document.getElementById('export-format').value;
+            
+            if (exportFormat === 'vsf') {
+                // Создаем VSF файл (JSON-подобный формат)
+                const exportData = {
+                    version: '1.0',
+                    type: 'velinscenarist_project',
+                    created: new Date().toISOString(),
+                    data: project
+                };
+                
+                const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `velinscenarist_${project.name.replace(/\s+/g, '_')}.vsf`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            } else if (exportFormat === 'fountain') {
+                // Экспорт в формат Fountain
+                const fountainContent = convertToFountain(project);
+                const blob = new Blob([fountainContent], { type: 'text/plain;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `${project.name.replace(/\s+/g, '_')}.fountain`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            } else {
+                // Для других форматов (PDF, DOCX) можно добавить соответствующую логику
+                alert(`Экспорт в формате ${exportFormat.toUpperCase()} будет реализован в будущих версиях`);
+            }
+            
+            // Закрываем модальное окно только если экспорт был из модального окна
+            if (!projectId) {
+                document.getElementById('export-modal').style.display = 'none';
+            }
+        }
+
+        function convertToFountain(project) {
+            let fountain = '';
+            
+            // Добавляем заголовок
+            fountain += `${project.name.toUpperCase()}\n\n`;
+            
+            // Добавляем авторов
+            if (project.authors) {
+                const authors = project.authors.split(',').map(author => author.trim());
+                authors.forEach(author => {
+                    fountain += `Автор: ${author}\n`;
+                });
+                fountain += '\n';
+            }
+            
+            // Добавляем информацию о проекте
+            fountain += `Тип: ${getProjectTypeName(project.type)}\n`;
+            if (project.genres) {
+                fountain += `Жанры: ${project.genres}\n`;
+            }
+            if (project.date) {
+                fountain += `Дата: ${project.date}\n`;
+            }
+            fountain += '\n';
+            
+            // Добавляем текущую версию сценария
+            if (project.scriptVersions && project.scriptVersions.length > 0) {
+                const currentVersion = project.scriptVersions.find(v => v.id === project.currentScriptVersion) || project.scriptVersions[0];
+                
+                // Извлекаем текст из HTML содержимого
+                const tempDiv = document.createElement('div');
+                tempDiv.innerHTML = currentVersion.content;
+                const plainText = tempDiv.textContent || tempDiv.innerText || '';
+                
+                // Простая конвертация в Fountain формат
+                const lines = plainText.split('\n');
+                
+                lines.forEach(line => {
+                    const trimmedLine = line.trim();
+                    
+                    if (!trimmedLine) {
+                        fountain += '\n';
+                        return;
+                    }
+                    
+                    // Определяем тип строки по простым правилам
+                    if (trimmedLine.toUpperCase() === trimmedLine && trimmedLine.length > 0 && 
+                        !trimmedLine.startsWith(' ') && !trimmedLine.endsWith('.')) {
+                        // Скорее всего это заголовок сцены или имя персонажа
+                        if (trimmedLine.includes('СЦЕНА') || trimmedLine.includes('ЭКСТ.') || trimmedLine.includes('ИНТ.')) {
+                            // Заголовок сцены
+                            fountain += `.${trimmedLine}\n`;
+                        } else if (trimmedLine.length < 30 && !trimmedLine.includes(' ')) {
+                            // Имя персонажа (короткая строка без пробелов)
+                            fountain += `${trimmedLine}\n`;
+                        } else {
+                            // Действие
+                            fountain += `${trimmedLine}\n`;
+                        }
+                    } else if (trimmedLine.endsWith(':')) {
+                        // Имя персонажа (заканчивается двоеточием)
+                        fountain += `${trimmedLine.slice(0, -1)}\n`;
+                    } else {
+                        // Диалог или действие
+                        if (fountain.length > 0 && fountain[fountain.length - 1] !== '\n') {
+                            fountain += ' ';
+                        }
+                        
+                        // Проверяем предыдущую строку чтобы определить контекст
+                        const previousLine = fountain.split('\n').slice(-2)[0];
+                        if (previousLine && !previousLine.startsWith('.') && !previousLine.startsWith(' ') && 
+                            previousLine === previousLine.toUpperCase() && previousLine.length < 30) {
+                            // Диалог
+                            fountain += `${trimmedLine}\n`;
+                        } else {
+                            // Действие
+                            fountain += `${trimmedLine}\n`;
+                        }
+                    }
+                });
+            } else {
+                fountain += "Сценарий отсутствует\n";
+            }
+            
+            // Добавляем информацию о персонажах
+            if (project.characters && project.characters.length > 0) {
+                fountain += '\n\n=== ПЕРСОНАЖИ ===\n\n';
+                project.characters.forEach(character => {
+                    fountain += `${character.name} (${getCharacterRoleName(character.role)})\n`;
+                    if (character.description) {
+                        fountain += `${character.description}\n`;
+                    }
+                    fountain += '\n';
+                });
+            }
+            
+            // Добавляем информацию о локациях
+            if (project.locations && project.locations.length > 0) {
+                fountain += '\n\n=== ЛОКАЦИИ ===\n\n';
+                project.locations.forEach(location => {
+                    fountain += `${location.name} (${getLocationTypeName(location.type)})\n`;
+                    if (location.description) {
+                        fountain += `${location.description}\n`;
+                    }
+                    fountain += '\n';
+                });
+            }
+            
+            return fountain;
+        }
+
+        function importProject(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    let projectData;
+                    
+                    // Проверяем формат файла
+                    if (file.name.endsWith('.vsf')) {
+                        const vsfData = JSON.parse(e.target.result);
+                        
+                        // Проверяем, что это валидный VSF файл
+                        if (!vsfData.version || !vsfData.type || vsfData.type !== 'velinscenarist_project') {
+                            throw new Error('Неверный формат VSF файла');
+                        }
+                        
+                        projectData = vsfData.data;
+                    } else if (file.name.endsWith('.json')) {
+                        // Совместимость со старым форматом JSON
+                        projectData = JSON.parse(e.target.result);
+                    } else {
+                        throw new Error('Неверный формат файла');
+                    }
+                    
+                    // Проверяем, что это валидный проект VelinScenarist
+                    if (!projectData.name || !projectData.type) {
+                        throw new Error('Неверный формат файла проекта');
+                    }
+                    
+                    // Добавляем импортированный проект
+                    projectData.id = Date.now(); // Новый ID
+                    projectData.archived = false;
+                    projectData.createdAt = new Date().toISOString();
+                    
+                    // Убеждаемся, что у всех версий и вариантов есть флаг archived
+                    if (projectData.scriptVersions) {
+                        projectData.scriptVersions.forEach(v => {
+                            if (v.archived === undefined) v.archived = false;
+                        });
+                    }
+                    
+                    if (projectData.storyVariants) {
+                        projectData.storyVariants.forEach(v => {
+                            if (v.archived === undefined) v.archived = false;
+                        });
+                    }
+                    
+                    let projects = JSON.parse(localStorage.getItem('projects')) || [];
+                    projects.push(projectData);
+                    localStorage.setItem('projects', JSON.stringify(projects));
+                    
+                    alert(`Проект "${projectData.name}" успешно импортирован!`);
+                    loadProjects();
+                    
+                } catch (error) {
+                    alert('Ошибка при импорте проекта: ' + error.message);
+                }
+            };
+            reader.readAsText(file);
+            
+            // Сбрасываем значение input, чтобы можно было импортировать тот же файл снова
+            e.target.value = '';
+        }
+
+        function saveProjectSettings() {
+            const projects = JSON.parse(localStorage.getItem('projects')) || [];
+            const currentProject = JSON.parse(localStorage.getItem('currentProject'));
+            
+            if (!currentProject) return;
+            
+            // Обновляем данные проекта
+            const updatedProject = {
+                ...currentProject,
+                name: document.getElementById('edit-project-name').value,
+                date: document.getElementById('edit-project-date').value,
+                authors: document.getElementById('edit-project-authors').value,
+                genres: document.getElementById('edit-project-genres').value,
+                type: document.getElementById('edit-project-type').value
+            };
+            
+            // Обновляем проект в массиве
+            const projectIndex = projects.findIndex(p => p.id === currentProject.id);
+            if (projectIndex !== -1) {
+                projects[projectIndex] = updatedProject;
+                localStorage.setItem('projects', JSON.stringify(projects));
+                localStorage.setItem('currentProject', JSON.stringify(updatedProject));
+                
+                // Обновляем отображаемое имя проекта
+                document.querySelectorAll('#current-project-name, #current-project-name-story, #current-project-name-characters, #current-project-name-locations, #current-project-name-settings').forEach(el => {
+                    el.textContent = updatedProject.name;
+                });
+                
+                alert('Настройки проекта сохранены!');
+                
+                // Обновляем список проектов
+                loadProjects();
+            }
+        }
+
+        function saveSettings() {
+            const settings = {
+                autoSave: document.getElementById('auto-save').value,
+                defaultView: document.getElementById('default-view').value,
+                fontSize: document.getElementById('font-size').value,
+                fontFamily: document.getElementById('font-family').value,
+                defaultFormat: document.getElementById('default-format').value,
+                includeTitlePage: document.getElementById('include-title-page').checked
+            };
+            
+            localStorage.setItem('settings', JSON.stringify(settings));
+            
+            // Применяем настройки шрифта
+            applyFontSettings();
+            
+            // Перезапускаем автосохранение
+            startAutoSave();
+            
+            alert('Настройки сохранены!');
+        }
+
+        function loadSettings() {
+            const settings = JSON.parse(localStorage.getItem('settings')) || {};
+            
+            if (settings.autoSave) document.getElementById('auto-save').value = settings.autoSave;
+            if (settings.defaultView) document.getElementById('default-view').value = settings.defaultView;
+            if (settings.fontSize) document.getElementById('font-size').value = settings.fontSize;
+            if (settings.fontFamily) document.getElementById('font-family').value = settings.fontFamily;
+            if (settings.defaultFormat) document.getElementById('default-format').value = settings.defaultFormat;
+            if (settings.includeTitlePage !== undefined) {
+                document.getElementById('include-title-page').checked = settings.includeTitlePage;
+            }
+        }
+
+        function loadArchive() {
+            const archiveList = document.getElementById('archive-list');
+            archiveList.innerHTML = '';
+            
+            const projects = JSON.parse(localStorage.getItem('projects')) || [];
+            const searchTerm = document.getElementById('archive-search').value.toLowerCase();
+            
+            const archivedProjects = projects.filter(p => p.archived);
+            
+            // Применяем поиск
+            let filteredProjects = archivedProjects;
+            if (searchTerm) {
+                filteredProjects = archivedProjects.filter(p => 
+                    p.name.toLowerCase().includes(searchTerm) ||
+                    (p.authors && p.authors.toLowerCase().includes(searchTerm)) ||
+                    (p.genres && p.genres.toLowerCase().includes(searchTerm))
+                );
+            }
+            
+            if (filteredProjects.length === 0) {
+                archiveList.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-archive"></i>
+                        <p>${searchTerm ? 'По запросу ничего не найдено' : 'В архиве пока нет проектов'}</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            filteredProjects.forEach(project => {
+                const projectCard = document.createElement('div');
+                projectCard.className = 'project-card archived';
+                projectCard.innerHTML = `
+                    <div class="project-title">
+                        <span>${project.name} <span class="archive-badge">В архиве</span></span>
+                    </div>
+                    <div class="project-meta">
+                        <div><i class="fas fa-film"></i> ${getProjectTypeName(project.type)}</div>
+                        <div><i class="fas fa-calendar"></i> ${project.date || 'Дата не указана'}</div>
+                        <div><i class="fas fa-users"></i> ${project.authors || 'Авторы не указаны'}</div>
+                        <div><i class="fas fa-tags"></i> ${project.genres || 'Жанры не указаны'}</div>
+                    </div>
+                    <div class="project-actions">
+                        <button class="btn-success unarchive-btn" data-id="${project.id}">
+                            <i class="fas fa-box-open"></i> Извлечь
+                        </button>
+                        <button class="btn-secondary export-btn" data-id="${project.id}">
+                            <i class="fas fa-file-export"></i> Экспорт
+                        </button>
+                        <button class="btn-accent delete-btn" data-id="${project.id}">
+                            <i class="fas fa-trash"></i> Удалить
+                        </button>
+                    </div>
+                `;
+                
+                // Добавляем обработчики для кнопок действий
+                const unarchiveBtn = projectCard.querySelector('.unarchive-btn');
+                const exportBtn = projectCard.querySelector('.export-btn');
+                const deleteBtn = projectCard.querySelector('.delete-btn');
+                
+                if (unarchiveBtn) {
+                    unarchiveBtn.addEventListener('click', function() {
+                        unarchiveProject(project.id);
+                    });
+                }
+                
+                if (exportBtn) {
+                    exportBtn.addEventListener('click', function() {
+                        exportProject(project.id);
+                    });
+                }
+                
+                if (deleteBtn) {
+                    deleteBtn.addEventListener('click', function() {
+                        if (confirm('Вы уверены, что хотите удалить этот проект?')) {
+                            deleteProject(project.id);
+                        }
+                    });
+                }
+                
+                archiveList.appendChild(projectCard);
+            });
+        }
+
+        function filterProjects() {
+            loadProjects();
+        }
+
+        function filterArchive() {
+            loadArchive();
+        }
+
+        function filterCharacters() {
+            const currentProject = JSON.parse(localStorage.getItem('currentProject'));
+            if (currentProject) {
+                loadCharacters(currentProject);
+            }
+        }
+
+        function filterLocations() {
+            const currentProject = JSON.parse(localStorage.getItem('currentProject'));
+            if (currentProject) {
+                loadLocations(currentProject);
+            }
+        }
+
+        function filterScript() {
+            const searchTerm = document.getElementById('script-search').value.toLowerCase();
+            const editor = document.getElementById('script-editor');
+            
+            if (searchTerm) {
+                const content = editor.innerHTML;
+                const highlightedContent = content.replace(
+                    new RegExp(searchTerm, 'gi'),
+                    match => `<span style="background-color: yellow;">${match}</span>`
+                );
+                editor.innerHTML = highlightedContent;
+            }
+        }
+
+        function filterStory() {
+            const searchTerm = document.getElementById('story-search').value.toLowerCase();
+            const editor = document.getElementById('story-editor');
+            
+            if (searchTerm) {
+                const content = editor.innerHTML;
+                const highlightedContent = content.replace(
+                    new RegExp(searchTerm, 'gi'),
+                    match => `<span style="background-color: yellow;">${match}</span>`
+                );
+                editor.innerHTML = highlightedContent;
+            }
+        }
+
+        function getProjectTypeName(type) {
+            const types = {
+                'movie': 'Фильм',
+                'series': 'Сериал',
+                'short': 'Короткий метр',
+                'animation': 'Мультфильм'
+            };
+            
+            return types[type] || type;
+        }
+
+        function getCharacterRoleName(role) {
+            const roles = {
+                'main': 'Главный',
+                'supporting': 'Второстепенный',
+                'minor': 'Эпизодический',
+                'antagonist': 'Антагонист'
+            };
+            
+            return roles[role] || role;
+        }
+
+        function getLocationTypeName(type) {
+            const types = {
+                'interior': 'Интерьер',
+                'exterior': 'Экстерьер',
+                'both': 'Здание'
+            };
+            
+            return types[type] || type;
+        }
+    </script>
+</body>
+</html>
